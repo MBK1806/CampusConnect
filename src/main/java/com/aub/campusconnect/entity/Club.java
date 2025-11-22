@@ -19,7 +19,7 @@ public class Club {
     @JoinColumn(name = "manager_id")
     private User manager;
 
-    @OneToMany(mappedBy = "club", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "club", cascade = CascadeType.ALL, orphanRemoval = true) //child that no longer has a parent is also removed from DB
     private List<Event> events;
 
     public Club() {}
