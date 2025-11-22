@@ -1,4 +1,4 @@
-package com.example.CampusConnect;
+package com.aub.campusconnect.repository;
 
 import com.example.campusconnect.entity.Role;
 import com.example.campusconnect.entity.User;
