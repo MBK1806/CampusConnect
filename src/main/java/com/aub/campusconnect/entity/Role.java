@@ -1,5 +1,7 @@
 package com.aub.campusconnect.entity;
 
-public class Role {
-
+public enum Role {
+	STUDENT,
+	CLUB_MANAGER,
+	ADMIN
 }
