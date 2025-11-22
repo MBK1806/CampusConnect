@@ -1,7 +1,7 @@
 package com.aub.campusconnect.repository;
 
-import com.example.campusconnect.entity.Role;
-import com.example.campusconnect.entity.User;
+import com.aub.campusconnect.entity.Role;
+import com.aub.campusconnect.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

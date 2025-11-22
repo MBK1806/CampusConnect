@@ -1,8 +1,8 @@
-package com.example.campusconnect.service;
+package com.aub.campusconnect.service;
 
-import com.example.campusconnect.exception.ResourceNotFoundException;
-import com.example.campusconnect.entity.User;
-import com.example.campusconnect.repository.UserRepository;
+import com.aub.campusconnect.exception.ResourceNotFoundException;
+import com.aub.campusconnect.entity.User;
+import com.aub.campusconnect.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
