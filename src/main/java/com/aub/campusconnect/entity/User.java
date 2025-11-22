@@ -1,6 +1,8 @@
 package com.aub.campusconnect.entity;
 
 import jakarta.persistence.*;
+//import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "users")
@@ -9,12 +11,14 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     //generates auto_incrementing ID (1,2,3,...)
     private Long id;
-
+    
+    @NotBlank(message= "Username is required.")
     @Column(nullable = false, unique = true) 
     //makes sure DB doesn't contain NULL in that column
     //also two users cannot have the same username
     private String username;
 
+    @NotBlank(message= "Password is required.")
     @Column(nullable = false) //makes sure DB doesn't contain NULL in that column
     private String password;
 
@@ -22,7 +26,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private Role role;
-
+    
     private boolean active = true;
 
     // Constructors
