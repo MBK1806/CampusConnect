@@ -12,13 +12,13 @@ public class User {
     //generates auto_incrementing ID (1,2,3,...)
     private Long id;
     
-    @NotBlank(message= "Username is required.")
+    //@NotBlank(message= "Username is required.") we'll add these if time permits
     @Column(nullable = false, unique = true) 
     //makes sure DB doesn't contain NULL in that column
     //also two users cannot have the same username
     private String username;
 
-    @NotBlank(message= "Password is required.")
+    //@NotBlank(message= "Password is required.") we'll add these if time permits
     @Column(nullable = false) //makes sure DB doesn't contain NULL in that column
     private String password;
 
