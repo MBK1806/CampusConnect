@@ -1,6 +1,8 @@
 package com.aub.campusconnect.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 @Entity
@@ -9,12 +11,15 @@ public class Club {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message="Club name is required.")
     @Column(nullable = false, unique = true)
     private String name;
 
+    @NotBlank(message="Desciption is required.")
     @Column(length = 2000)
     private String description;
 
+    @NotNull(message="Manager is required.")
     @ManyToOne
     @JoinColumn(name = "manager_id")
     private User manager;
