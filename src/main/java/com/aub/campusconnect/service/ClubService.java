@@ -25,7 +25,7 @@ public class ClubService {
 		return clubRepo.findAll();
 	}
 	
-	public Club findById(Long id) {
+	public Club getById(Long id) {
 		return clubRepo.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("Club not found."));
 	}
@@ -54,7 +54,7 @@ public class ClubService {
 	
 	public Club updateClub(Long clubId, String name, String description, Long userId) {
 		//check if club exists in DB
-		Club club=findById(clubId);
+		Club club=getById(clubId);
 		//check if manager is in DB
 		User user=userRepo.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found."));
@@ -69,7 +69,7 @@ public class ClubService {
 	
 	public void deleteClub(Long clubId, String name, String description, Long userId) {
 		//check if club exists in DB
-		Club club=findById(clubId);
+		Club club=getById(clubId);
 		//check if manager is in DB
 		User user=userRepo.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found."));
