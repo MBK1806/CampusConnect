@@ -33,6 +33,12 @@ public class UserService {
     public User save(User user) {
         return userRepo.save(user);
     }
+    
+    public User updateUsername(Long id, String newName) {
+    	User user=getById(id);
+    	user.setUsername(newName);
+    	return userRepo.save(user);
+    }
 
     public User deactivate(Long id) {
         User u = getById(id);
