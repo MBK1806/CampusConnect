@@ -33,9 +33,7 @@ public class UserController {
 	}
 	
 	@PutMapping
-	public User modify(@RequestBody User user) {
-		
-	}
+	
 	
 	
 	
