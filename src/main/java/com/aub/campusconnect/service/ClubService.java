@@ -67,7 +67,7 @@ public class ClubService {
 		return clubRepo.save(club);
 	}
 	
-	public void deleteClub(Long clubId, String name, String description, Long userId) {
+	public void deleteClub(Long clubId, Long userId) {
 		//check if club exists in DB
 		Club club=getById(clubId);
 		//check if manager is in DB
