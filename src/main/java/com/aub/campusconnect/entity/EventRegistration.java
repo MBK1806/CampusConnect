@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
     name = "event_registration",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "student_id"}) //specific columns contain unique values
+    uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "student_id"})
 )
 
 public class EventRegistration {
@@ -14,14 +14,19 @@ public class EventRegistration {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotNull(message = "Event is required")
     @ManyToOne
-    @JoinColumn(name = "event_id")
+    @JoinColumn(name = "event_id", nullable = false) //mark it as required
     private Event event;
 
+    @NotNull(message = "Student is required.")
     @ManyToOne
-    @JoinColumn(name = "student_id")
+    @JoinColumn(name = "student_id", nullable = false) //mark it as required
     private User student;
 
+    @NotNull(message = "Registration time is required.")
+    @FutureOrPresent(message = "Event registration date cannot be in the past")
+    @Column(name = "registration_time", nullable = false)
     private LocalDateTime registrationTime;
 
     public EventRegistration() {}
@@ -65,5 +70,4 @@ public class EventRegistration {
         this.registrationTime = registrationTime;
     }
 }
-
 
