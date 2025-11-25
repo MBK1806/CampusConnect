@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.PatchMapping;
 
 import java.util.List;
 
@@ -27,8 +27,7 @@ public class UserController {
         this.userService = userService;
     }
 	
-    //Register a new user 
-	//but idk if we need tht since we're not responsible for reg process
+    //Register a new user
     @PostMapping("/register")
     public ResponseEntity<User> registerUser(@Valid @RequestBody UserRequest request) {
         User user = new User();
@@ -89,5 +88,4 @@ public class UserController {
             this.password = password;
         }
     }
-}
 }

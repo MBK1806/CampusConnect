@@ -28,7 +28,7 @@ public class EventRequest {
     private int maxParticipants;
     
     @NotNull(message = "Club is required")
-    private Club club;
+    private Long clubId;
     
     public EventRequest() {}
     
@@ -73,11 +73,11 @@ public class EventRequest {
     	this.maxParticipants = maxParticipants;
     	}
 
-    public Club getClub() {
-    	return club;
+    public Long getClubId() { 
+    	return clubId; 
     	}
-
-    public void setClub(Club club) {
-    	this.club = club;
+    
+    public void setClubId(Long clubId) { 
+    	this.clubId = clubId; 
     	}
 }
