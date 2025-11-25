@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CampusConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .navbar .user-info span {
+            color: #333;
+        }
+
+        .logout-btn {
+            background: rgba(51, 51, 51, 0.2);
+            color: #333;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: rgba(51, 51, 51, 0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: 700;
+            color: #f7971e;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+            color: #333;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-student {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-manager {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-admin {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #f7971e;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .notification.error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>⚙️ CampusConnect - Admin Dashboard</h1>
+        <div class="user-info">
+            <span id="userName"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Students</h3>
+                <div class="number" id="totalStudents">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Clubs</h3>
+                <div class="number" id="totalClubs">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Events</h3>
+                <div class="number" id="totalEvents">-</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('users')">Manage Users</button>
+            <button class="tab-btn" onclick="switchTab('clubs')">Manage Clubs</button>
+            <button class="tab-btn" onclick="switchTab('events')">Manage Events</button>
+        </div>
+
+        <!-- Users Tab -->
+        <div id="usersTab" class="tab-content active">
+            <div id="usersTable"></div>
+        </div>
+
+        <!-- Clubs Tab -->
+        <div id="clubsTab" class="tab-content">
+            <div id="clubsGrid" class="cards-grid"></div>
+        </div>
+
+        <!-- Events Tab -->
+        <div id="eventsTab" class="tab-content">
+            <div id="eventsGrid" class="cards-grid"></div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8080/api';
+        let currentUser = null;
+
+        window.onload = function() {
+            const userStr = sessionStorage.getItem('user');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            currentUser = JSON.parse(userStr);
+            if (currentUser.role !== 'ADMIN') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.username}!`;
+            loadStatistics();
+            loadUsers();
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            if (tab === 'users') {
+                document.getElementById('usersTab').classList.add('active');
+                event.target.classList.add('active');
+                loadUsers();
+            } else if (tab === 'clubs') {
+                document.getElementById('clubsTab').classList.add('active');
+                event.target.classList.add('active');
+                loadClubs();
+            } else if (tab === 'events') {
+                document.getElementById('eventsTab').classList.add('active');
+                event.target.classList.add('active');
+                loadEvents();
+            }
+        }
+
+        async function loadStatistics() {
+            try {
+                const [studentsRes, clubsRes, eventsRes] = await Promise.all([
+                    fetch(`${API_BASE_URL}/users/count?userId=${currentUser.id}`),
+                    fetch(`${API_BASE_URL}/clubs/count?userId=${currentUser.id}`),
+                    fetch(`${API_BASE_URL}/events/count?userId=${currentUser.id}`)
+                ]);
+
+                const students = await studentsRes.json();
+                const clubs = await clubsRes.json();
+                const events = await eventsRes.json();
+
+                document.getElementById('totalStudents').textContent = students;
+                document.getElementById('totalClubs').textContent = clubs;
+                document.getElementById('totalEvents').textContent = events;
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        async function loadUsers() {
+            const container = document.getElementById('usersTable');
+            container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading users...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users?adminId=${currentUser.id}`);
+                const users = await response.json();
+                
+                if (users.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><h3>No Users Found</h3></div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${users.map(user => `
+                                <tr>
+                                    <td>${user.id}</td>
+                                    <td>${user.username}</td>
+                                    <td>${user.email}</td>
+                                    <td><span class="badge badge-${user.role.toLowerCase()}">${user.role}</span></td>
+                                    <td>
+                                        ${user.active ? 
+                                            '<span class="badge badge-success">Active</span>' : 
+                                            '<span class="badge badge-danger">Inactive</span>'}
+                                    </td>
+                                    <td>
+                                        ${user.id !== currentUser.id && user.active ? 
+                                            `<button class="btn btn-warning" onclick="deactivateUser(${user.id})">Deactivate</button>` : 
+                                            '<button class="btn btn-warning" disabled>Deactivate</button>'}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                container.innerHTML = '<div class="empty-state"><h3>Error</h3><p>' + error.message + '</p></div>';
+            }
+        }
+
+        async function loadClubs() {
+            const grid = document.getElementById('clubsGrid');
+            grid.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading clubs...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/clubs`);
+                const clubs = await response.json();
+                
+                if (clubs.length === 0) {
+                    grid.innerHTML = '<div class="empty-state"><h3>No Clubs Found</h3></div>';
+                    return;
+                }
+                
+                grid.innerHTML = clubs.map(club => `
+                    <div class="card">
+                        <h3>${club.name}</h3>
+                        <p>${club.description}</p>
+                        <div class="card-info">
+                            <span><strong>Manager:</strong> ${club.manager.username}</span>
+                            <span><strong>Email:</strong> ${club.manager.email}</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-danger" onclick="deleteClub(${club.id})">Delete Club</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                grid.innerHTML = '<div class="empty-state"><h3>Error</h3><p>' + error.message + '</p></div>';
+            }
+        }
+
+        async function loadEvents() {
+            const grid = document.getElementById('eventsGrid');
+            grid.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading events...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/events`);
+                const events = await response.json();
+                
+                if (events.length === 0) {
+                    grid.innerHTML = '<div class="empty-state"><h3>No Events Found</h3></div>';
+                    return;
+                }
+                
+                grid.innerHTML = events.map(event => {
+                    const date = new Date(event.dateTime);
+                    return `
+                        <div class="card">
+                            <h3>${event.title}</h3>
+                            <p>${event.description || 'No description'}</p>
+                            <div class="card-info">
+                                <span><strong>Club:</strong> ${event.club.name}</span>
+                                <span><strong>Manager:</strong> ${event.club.manager.username}</span>
+                                <span><strong>Date:</strong> ${date.toLocaleDateString()} ${date.toLocaleTimeString()}</span>
+                                <span><strong>Location:</strong> ${event.location}</span>
+                                <span><strong>Capacity:</strong> ${event.currentParticipants || 0}/${event.maxParticipants}</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-danger" onclick="deleteEvent(${event.id})">Delete Event</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                grid.innerHTML = '<div class="empty-state"><h3>Error</h3><p>' + error.message + '</p></div>';
+            }
+        }
+
+        async function deactivateUser(userId) {
+            if (!confirm('Are you sure you want to deactivate this user?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/${userId}/deactivate?adminId=${currentUser.id}`, {
+                    method: 'PATCH'
+                });
+                
+                if (!response.ok) throw new Error('Failed to deactivate user');
+                
+                showNotification('User deactivated successfully', 'success');
+                loadUsers();
+                loadStatistics();
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteClub(clubId) {
+            if (!confirm('Are you sure you want to delete this club? This will also delete all associated events.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/clubs/${clubId}?userId=${currentUser.id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Failed to delete club');
+                
+                showNotification('Club deleted successfully', 'success');
+                loadClubs();
+                loadStatistics();
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/events/${eventId}?userId=${currentUser.id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Failed to delete event');
+                
+                showNotification('Event deleted successfully', 'success');
+                loadEvents();
+                loadStatistics();
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function logout() {
+            sessionStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

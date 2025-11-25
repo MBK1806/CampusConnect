@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard - CampusConnect</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 24px;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .action-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #f093fb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e082ea;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .card p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+        }
+
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #f093fb;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            border-left: 4px solid #28a745;
+        }
+
+        .notification.error {
+            border-left: 4px solid #dc3545;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>👔 CampusConnect - Manager Dashboard</h1>
+        <div class="user-info">
+            <span id="userName"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('clubs')">My Clubs</button>
+            <button class="tab-btn" onclick="switchTab('events')">My Events</button>
+        </div>
+
+        <!-- Clubs Tab -->
+        <div id="clubsTab" class="tab-content active">
+            <div class="action-bar">
+                <h2>My Clubs</h2>
+                <button class="btn btn-primary" onclick="openCreateClubModal()">+ Create New Club</button>
+            </div>
+            <div id="clubsGrid" class="cards-grid"></div>
+        </div>
+
+        <!-- Events Tab -->
+        <div id="eventsTab" class="tab-content">
+            <div class="action-bar">
+                <h2>My Events</h2>
+                <button class="btn btn-primary" onclick="openCreateEventModal()">+ Create New Event</button>
+            </div>
+            <div id="eventsGrid" class="cards-grid"></div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Club Modal -->
+    <div id="clubModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="clubModalTitle">Create New Club</h2>
+                <button class="close" onclick="closeClubModal()">&times;</button>
+            </div>
+            <form id="clubForm">
+                <input type="hidden" id="clubId">
+                <div class="form-group">
+                    <label for="clubName">Club Name *</label>
+                    <input type="text" id="clubName" required maxlength="60">
+                </div>
+                <div class="form-group">
+                    <label for="clubDescription">Description *</label>
+                    <textarea id="clubDescription" required maxlength="400"></textarea>
+                </div>
+                <div class="card-actions">
+                    <button type="submit" class="btn btn-success">Save Club</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeClubModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create/Edit Event Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="eventModalTitle">Create New Event</h2>
+                <button class="close" onclick="closeEventModal()">&times;</button>
+            </div>
+            <form id="eventForm">
+                <input type="hidden" id="eventId">
+                <div class="form-group">
+                    <label for="eventClub">Club *</label>
+                    <select id="eventClub" required>
+                        <option value="">Select a club</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="eventTitle">Event Title *</label>
+                    <input type="text" id="eventTitle" required maxlength="255">
+                </div>
+                <div class="form-group">
+                    <label for="eventDescription">Description</label>
+                    <textarea id="eventDescription" maxlength="2000"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="eventDateTime">Date & Time *</label>
+                    <input type="datetime-local" id="eventDateTime" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventLocation">Location *</label>
+                    <input type="text" id="eventLocation" required>
+                </div>
+                <div class="form-group">
+                    <label for="eventMaxParticipants">Maximum Participants *</label>
+                    <input type="number" id="eventMaxParticipants" required min="1">
+                </div>
+                <div class="card-actions">
+                    <button type="submit" class="btn btn-success">Save Event</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEventModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Participants Modal -->
+    <div id="participantsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Event Participants</h2>
+                <button class="close" onclick="closeParticipantsModal()">&times;</button>
+            </div>
+            <div id="participantsContent"></div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8080/api';
+        let currentUser = null;
+        let editingClubId = null;
+        let editingEventId = null;
+
+        window.onload = function() {
+            const userStr = sessionStorage.getItem('user');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            currentUser = JSON.parse(userStr);
+            if (currentUser.role !== 'MANAGER') {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.username}!`;
+            loadMyClubs();
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            if (tab === 'clubs') {
+                document.getElementById('clubsTab').classList.add('active');
+                event.target.classList.add('active');
+                loadMyClubs();
+            } else if (tab === 'events') {
+                document.getElementById('eventsTab').classList.add('active');
+                event.target.classList.add('active');
+                loadMyEvents();
+            }
+        }
+
+        async function loadMyClubs() {
+            const grid = document.getElementById('clubsGrid');
+            grid.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading your clubs...</p></div>';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/clubs/manager/${currentUser.id}`);
+                const clubs = await response.json();
+                
+                if (clubs.length === 0) {
+                    grid.innerHTML = '<div class="empty-state"><h3>No Clubs Yet</h3><p>Create your first club to get started!</p></div>';
+                    return;
+                }
+                
+                grid.innerHTML = clubs.map(club => `
+                    <div class="card">
+                        <h3>${club.name}</h3>
+                        <p>${club.description}</p>
+                        <div class="card-actions">
+                            <button class="btn btn-primary" onclick="openEditClubModal(${club.id})">Edit</button>
+                            <button class="btn btn-danger" onclick="deleteClub(${club.id})">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                grid.innerHTML = '<div class="empty-state"><h3>Error</h3><p>' + error.message + '</p></div>';
+            }
+        }
+
+        async function loadMyEvents() {
+            const grid = document.getElementById('eventsGrid');
+            grid.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading your events...</p></div>';
+            
+            try {
+                // First get all clubs managed by this user
+                const clubsResponse = await fetch(`${API_BASE_URL}/clubs/manager/${currentUser.id}`);
+                const clubs = await clubsResponse.json();
+                
+                if (clubs.length === 0) {
+                    grid.innerHTML = '<div class="empty-state"><h3>No Clubs</h3><p>Create a club first to manage events!</p></div>';
+                    return;
+                }
+                
+                // Get all events
+                const eventsResponse = await fetch(`${API_BASE_URL}/events`);
+                const allEvents = await eventsResponse.json();
+                
+                // Filter events that belong to this manager's clubs
+                const myClubIds = clubs.map(c => c.id);
+                const myEvents = allEvents.filter(e => myClubIds.includes(e.club.id));
+                
+                if (myEvents.length === 0) {
+                    grid.innerHTML = '<div class="empty-state"><h3>No Events Yet</h3><p>Create your first event!</p></div>';
+                    return;
+                }
+                
+                grid.innerHTML = myEvents.map(event => {
+                    const date = new Date(event.dateTime);
+                    return `
+                        <div class="card">
+                            <h3>${event.title}</h3>
+                            <p>${event.description || 'No description'}</p>
+                            <div class="card-info">
+                                <span><strong>Club:</strong> ${event.club.name}</span>
+                                <span><strong>Date:</strong> ${date.toLocaleDateString()} ${date.toLocaleTimeString()}</span>
+                                <span><strong>Location:</strong> ${event.location}</span>
+                                <span><strong>Registered:</strong> ${event.currentParticipants || 0}/${event.maxParticipants}</span>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn btn-primary" onclick="viewParticipants(${event.id})">View Participants</button>
+                                <button class="btn btn-primary" onclick="openEditEventModal(${event.id})">Edit</button>
+                                <button class="btn btn-danger" onclick="deleteEvent(${event.id})">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                grid.innerHTML = '<div class="empty-state"><h3>Error</h3><p>' + error.message + '</p></div>';
+            }
+        }
+
+        // Club Modal Functions
+        function openCreateClubModal() {
+            editingClubId = null;
+            document.getElementById('clubModalTitle').textContent = 'Create New Club';
+            document.getElementById('clubForm').reset();
+            document.getElementById('clubId').value = '';
+            document.getElementById('clubModal').classList.add('show');
+        }
+
+        async function openEditClubModal(clubId) {
+            editingClubId = clubId;
+            document.getElementById('clubModalTitle').textContent = 'Edit Club';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/clubs/${clubId}`);
+                const club = await response.json();
+                
+                document.getElementById('clubId').value = club.id;
+                document.getElementById('clubName').value = club.name;
+                document.getElementById('clubDescription').value = club.description;
+                document.getElementById('clubModal').classList.add('show');
+            } catch (error) {
+                showNotification('Error loading club: ' + error.message, 'error');
+            }
+        }
+
+        function closeClubModal() {
+            document.getElementById('clubModal').classList.remove('show');
+            editingClubId = null;
+        }
+
+        document.getElementById('clubForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const clubData = {
+                name: document.getElementById('clubName').value,
+                description: document.getElementById('clubDescription').value,
+                managerId: currentUser.id
+            };
+            
+            try {
+                let response;
+                if (editingClubId) {
+                    response = await fetch(`${API_BASE_URL}/clubs/${editingClubId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(clubData)
+                    });
+                } else {
+                    response = await fetch(`${API_BASE_URL}/clubs`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(clubData)
+                    });
+                }
+                
+                if (!response.ok) throw new Error('Failed to save club');
+                
+                showNotification('Club saved successfully!', 'success');
+                closeClubModal();
+                loadMyClubs();
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+            }
+        });
+
+        async function deleteClub(clubId) {
+            if (!confirm('Are you sure you want to delete this club? This will also delete all events.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/clubs/${clubId}?userId=${currentUser.id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Failed to delete club');
+                
+                showNotification('Club deleted successfully', 'success');
+                loadMyClubs();
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Event Modal Functions
+        async function openCreateEventModal() {
+            editingEventId = null;
+            document.getElementById('eventModalTitle').textContent = 'Create New Event';
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventId').value = '';
+            
+            // Load clubs for the dropdown
+            await loadClubsForEventForm();
+            
+            document.getElementById('eventModal').classList.add('show');
+        }
+
+        async function openEditEventModal(eventId) {
+            editingEventId = eventId;
+            document.getElementById('eventModalTitle').textContent = 'Edit Event';
+            
+            try {
+                // Load clubs first
+                await loadClubsForEventForm();
+                
+                // Then load event data
+                const response = await fetch(`${API_BASE_URL}/events/${eventId}`);
+                const event = await response.json();
+                
+                document.getElementById('eventId').value = event.id;
+                document.getElementById('eventClub').value = event.club.id;
+                document.getElementById('eventTitle').value = event.title;
+                document.getElementById('eventDescription').value = event.description || '';
+                document.getElementById('eventLocation').value = event.location;
+                document.getElementById('eventMaxParticipants').value = event.maxParticipants;
+                
+                // Format datetime for input
+                const date = new Date(event.dateTime);
+                const formatted = date.toISOString().slice(0, 16);
+                document.getElementById('eventDateTime').value = formatted;
+                
+                document.getElementById('eventModal').classList.add('show');
+            } catch (error) {
+                showNotification('Error loading event: ' + error.message, 'error');
+            }
+        }
+
+        async function loadClubsForEventForm() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/clubs/manager/${currentUser.id}`);
+                const clubs = await response.json();
+                
+                const select = document.getElementById('eventClub');
+                select.innerHTML = '<option value="">Select a club</option>';
+                
+                clubs.forEach(club => {
+                    const option = document.createElement('option');
+                    option.value = club.id;
+                    option.textContent = club.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading clubs:', error);
+            }
+        }
+
+        function closeEventModal() {
+            document.getElementById('eventModal').classList.remove('show');
+            editingEventId = null;
+        }
+
+        document.getElementById('eventForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const eventData = {
+                clubId: parseInt(document.getElementById('eventClub').value),
+                title: document.getElementById('eventTitle').value,
+                description: document.getElementById('eventDescription').value,
+                dateTime: document.getElementById('eventDateTime').value,
+                location: document.getElementById('eventLocation').value,
+                maxParticipants: parseInt(document.getElementById('eventMaxParticipants').value),
+                managerId: currentUser.id
+            };
+            
+            try {
+                let response;
+                if (editingEventId) {
+                    response = await fetch(`${API_BASE_URL}/events/${editingEventId}?managerId=${currentUser.id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(eventData)
+                    });
+                } else {
+                    response = await fetch(`${API_BASE_URL}/events?managerId=${currentUser.id}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(eventData)
+                    });
+                }
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || 'Failed to save event');
+                }
+                
+                showNotification('Event saved successfully!', 'success');
+                closeEventModal();
+                loadMyEvents();
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+            }
+        });
+
+        async function deleteEvent(eventId) {
+            if (!confirm('Are you sure you want to delete this event?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/events/${eventId}?userId=${currentUser.id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (!response.ok) throw new Error('Failed to delete event');
+                
+                showNotification('Event deleted successfully', 'success');
+                loadMyEvents();
+            } catch (error) {
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function viewParticipants(eventId) {
+            const content = document.getElementById('participantsContent');
+            content.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading participants...</p></div>';
+            document.getElementById('participantsModal').classList.add('show');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/eventRegistration/event/${eventId}?studentId=${currentUser.id}`);
+                const participants = await response.json();
+                
+                if (participants.length === 0) {
+                    content.innerHTML = '<div class="empty-state"><p>No participants yet</p></div>';
+                    return;
+                }
+                
+                content.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${participants.map(p => `
+                                <tr>
+                                    <td>${p.username}</td>
+                                    <td>${p.email}</td>
+                                    <td><span class="badge badge-info">Registered</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                content.innerHTML = '<div class="empty-state"><p>Error: ' + error.message + '</p></div>';
+            }
+        }
+
+        function closeParticipantsModal() {
+            document.getElementById('participantsModal').classList.remove('show');
+        }
+
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function logout() {
+            sessionStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
