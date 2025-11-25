@@ -77,7 +77,7 @@ public class EventRegistrationService {
 		if (!eventRegRepo.existsByEventIdAndStudentId(eventId,studentId)) {
 			throw new IllegalStateException("Already not in event.");
 		}
-		if(!event.getDateTime().isAfter(LocalDateTime.now())) {
+		if(event.getDateTime().isAfter(LocalDateTime.now())) {
 			EventRegistration registration=eventRegRepo.findByEventIdAndStudentId(eventId,studentId)
 					.orElseThrow(() -> new ResourceNotFoundException("Registration not found."));
 			eventRegRepo.delete(registration);

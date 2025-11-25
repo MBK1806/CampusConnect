@@ -72,8 +72,8 @@ public class ClubController {
 	}
 	
 	@DeleteMapping("/{id}")
-	public void deleteClub(@PathVariable Long clubId, @RequestParam Long userId) {
-		service.deleteClub(clubId, userId);
+	public void deleteClub(@PathVariable Long id, @RequestParam Long userId) {
+		service.deleteClub(id, userId);
 	}
 	
 }
