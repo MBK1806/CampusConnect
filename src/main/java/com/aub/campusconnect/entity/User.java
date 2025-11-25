@@ -1,7 +1,7 @@
 package com.aub.campusconnect.entity;
 
 import jakarta.persistence.*;
-//import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 @Entity
@@ -11,31 +11,37 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     //generates auto_incrementing ID (1,2,3,...)
     private Long id;
-    
-    //@NotBlank(message= "Username is required.") we'll add these if time permits
+
+    @NotBlank(message= "Username is required.")
     @Column(nullable = false, unique = true) 
     //makes sure DB doesn't contain NULL in that column
     //also two users cannot have the same username
     private String username;
 
-    //@NotBlank(message= "Password is required.") we'll add these if time permits
-    @Column(nullable = false) //makes sure DB doesn't contain NULL in that column
+    @NotBlank(message= "Password is required.")
+    @Column(nullable = false) 
+    //makes sure DB doesn't contain NULL in that column
     private String password;
 
-    private String fullName;
+    @NotBlank(message = "Email is required.")
+    @Email(message = "Please provide a valid email address.")
+    @Column(nullable = false, unique = true)
+    //makes sure DB doesn't contain NULL in that column
+    //also two users cannot have the same email
+    private String email;
 
     @Enumerated(EnumType.STRING)
     private Role role;
-    
+
     private boolean active = true;
 
     // Constructors
     public User() {} //first one has to be empty
 
-    public User(String username, String password, String fullName, Role role) {
+    public User(String username, String password, String email, Role role) {
         this.username = username;
         this.password = password;
-        this.fullName = fullName;
+        this.email = email;
         this.role = role;
         this.active = true;
     }
@@ -65,12 +71,12 @@ public class User {
     	this.password = password;
     	}
 
-    public String getFullName() {
-    	return fullName;
+    public String getEmail() {
+    	return email;
     	}
 
-    public void setFullName(String fullName) {
-    	this.fullName = fullName;
+    public void setEmail(String email) {
+    	this.email = email;
     	}
 
     public Role getRole() {
