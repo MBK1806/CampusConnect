@@ -39,10 +39,23 @@ public class EventService {
 		}
 	}
 
-    public Event createEvent(EventRequest request) {
+    // MANAGER/ADMIN create event
+    public Event createEvent(Long managerId, EventRequest request) {
+        User manager = userRepo.findById(managerId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
         Club club = clubRepo.findById(request.getClubId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Club not found with id " + request.getClubId()));
+
+        boolean isAdmin   = manager.getRole() == Role.ADMIN;
+        boolean isManager = manager.getRole() == Role.MANAGER
+                && club.getManager() != null
+                && club.getManager().getId().equals(managerId);
+
+        if (!isAdmin && !isManager) {
+            throw new ResourceNotFoundException("Access denied: only this club's manager or admin can create events.");
+        }
 
         Event event = new Event();
         event.setTitle(request.getTitle());
@@ -55,21 +68,56 @@ public class EventService {
         return eventRepo.save(event);
     }
 
-    public Event updateEvent(Long eventId, EventRequest request) {
-        Event existing = getById(eventId);
-        existing.setTitle(request.getTitle());
-        existing.setDescription(request.getDescription());
-        existing.setDateTime(request.getDateTime());
-        existing.setLocation(request.getLocation());
-        existing.setMaxParticipants(request.getMaxParticipants());
-        return eventRepo.save(existing);
+    // MANAGER/ADMIN update event
+    public Event updateEvent(Long eventId, Long managerId, EventRequest request) {
+        Event event = eventRepo.findById(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+
+        User manager = userRepo.findById(managerId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Club club = event.getClub();
+
+        boolean isAdmin   = manager.getRole() == Role.ADMIN;
+        boolean isManager = manager.getRole() == Role.MANAGER
+                && club != null
+                && club.getManager() != null
+                && club.getManager().getId().equals(managerId);
+
+        if (!isAdmin && !isManager) {
+            throw new ResourceNotFoundException("Access denied: only this club's manager or admin can update this event.");
+        }
+
+        event.setTitle(request.getTitle());
+        event.setDescription(request.getDescription());
+        event.setDateTime(request.getDateTime());
+        event.setLocation(request.getLocation());
+        event.setMaxParticipants(request.getMaxParticipants());
+
+        return eventRepo.save(event);
     }
 
-    public void deleteEvent(Long eventId) {
-        if (!eventRepo.existsById(eventId)) {
-            throw new ResourceNotFoundException("Event not found with id " + eventId);
+    // MANAGER/ADMIN delete
+    public void deleteEvent(Long eventId, Long actingUserId) {
+        Event event = eventRepo.findById(eventId)
+                .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+
+        User actingUser = userRepo.findById(actingUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        Club club = event.getClub();
+
+        boolean isAdmin   = actingUser.getRole() == Role.ADMIN;
+        boolean isManager = actingUser.getRole() == Role.MANAGER
+                && club != null
+                && club.getManager() != null
+                && club.getManager().getId().equals(actingUserId);
+
+        if (!isAdmin && !isManager) {
+            throw new ResourceNotFoundException("Access denied: not allowed to delete this event.");
         }
-        eventRepo.deleteById(eventId);
+
+        eventRepo.delete(event);
     }
 
     public Event getById(Long id) {

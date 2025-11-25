@@ -3,6 +3,7 @@ package com.aub.campusconnect.controller;
 import java.util.List;
 
 import com.aub.campusconnect.entity.EventRegistration;
+import com.aub.campusconnect.entity.User;
 import com.aub.campusconnect.service.EventRegistrationService;
 
 import org.springframework.web.bind.annotation.RestController;
@@ -30,7 +31,7 @@ public class EventRegistrationController {
 	
 	// Get all registrations for a specific event (for club managers)
 	@GetMapping("/event/{eventId}")
-	public List<EventRegistration> getEventRegistrations(@PathVariable Long eventId, @RequestParam Long studentId) {
+	public List<User> getEventRegistrations(@PathVariable Long eventId, @RequestParam Long studentId) {
 		return service.getEventParticipants(eventId, studentId);
 	}
 	

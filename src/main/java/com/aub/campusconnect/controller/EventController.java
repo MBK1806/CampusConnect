@@ -51,24 +51,25 @@ public class EventController {
         return eventService.getById(id);
     }
 
-    // Create event for a club
+ // Create event – called by club manager
     @PostMapping
-    public Event createEvent(
-            @Valid @RequestBody EventRequest eventRequest
-    ) {
-        return eventService.createEvent(eventRequest);
+    public Event createEvent(@RequestParam Long managerId,
+                             @Valid @RequestBody EventRequest eventRequest) {
+        return eventService.createEvent(managerId, eventRequest);
     }
 
     // Update event
     @PutMapping("/{id}")
-    public Event updateEvent(@PathVariable Long id, @Valid @RequestBody EventRequest eventRequest) {
-        return eventService.updateEvent(
-        		id, eventRequest);
+    public Event updateEvent(@PathVariable Long id,
+                             @RequestParam Long managerId,
+                             @Valid @RequestBody EventRequest eventRequest) {
+        return eventService.updateEvent(id, managerId, eventRequest);
     }
 
     // Delete event (Admin or manager of the club)
     @DeleteMapping("/{id}")
-    public void deleteEvent(@PathVariable Long id) {
-        eventService.deleteEvent(id);
+    public void deleteEvent(@PathVariable Long id,
+                            @RequestParam Long userId) {
+        eventService.deleteEvent(id, userId);
     }
 }

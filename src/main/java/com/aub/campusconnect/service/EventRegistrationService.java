@@ -29,7 +29,7 @@ public class EventRegistrationService {
 		return eventRegRepo.findAll();
 	}
 	
-	public List<EventRegistration> getEventParticipants(Long eventId, Long managerId) {
+	public List<User> getEventParticipants(Long eventId, Long managerId) {
         Event event = eventRepo.findById(eventId)
             .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
         
@@ -37,7 +37,12 @@ public class EventRegistrationService {
             throw new UnauthorizedException("Not authorized to view participants");
         }
         
-        return eventRegRepo.findByEventId(eventId);
+        List<EventRegistration> registrations = eventRegRepo.findByEventId(eventId);
+        
+        // Extract just the students from the registrations
+        return registrations.stream()
+        .map(EventRegistration::getStudent)
+        .toList();
     }
 	
 	public List<EventRegistration> getRegisteredByStudent(Long studentId){
