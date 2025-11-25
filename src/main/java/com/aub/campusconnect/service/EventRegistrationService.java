@@ -57,17 +57,6 @@ public class EventRegistrationService {
 		}
 		EventRegistration registration=new EventRegistration(event, student);
 		eventRegRepo.save(registration);
-
-		//  Send notifications
-        notificationService.sendEventRegistrationConfirmation(student, event);
-        if (event.getClub() != null && event.getClub().getManager() != null) {
-            notificationService.notifyManagerNewRegistration(
-                    event.getClub().getManager(),
-                    student,
-                    event
-            );
-        }
-
 	}
 	
 	public void cancelRegistration(Long studentId, Long eventId) {
@@ -86,9 +75,7 @@ public class EventRegistrationService {
 		else {
 			throw new IllegalStateException("Cannot cancel registration after event has started.");
 		}
-		// Send cancellation confirmation to student
-        notificationService.sendEventCancellationConfirmation(student, event);
-    }
+		
 	}
 	
 }
