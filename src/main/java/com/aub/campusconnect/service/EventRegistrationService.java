@@ -10,6 +10,7 @@ import com.aub.campusconnect.exception.ResourceNotFoundException;
 import com.aub.campusconnect.repository.EventRegistrationRepository;
 import com.aub.campusconnect.repository.EventRepository;
 import com.aub.campusconnect.repository.UserRepository;
+import com.aub.campusconnect.exception.UnauthorizedException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -50,6 +51,9 @@ public class EventRegistrationService {
 		}
 		if (eventRegRepo.existsByEventIdAndStudentId(eventId,studentId)) {
 			throw new IllegalStateException("Already registered for event.");
+		}
+		if (!student.isActive()) {
+			throw new UnauthorizedException("Deactivated users cannot sign up for events.");
 		}
 		EventRegistration registration=new EventRegistration(event, student);
 		eventRegRepo.save(registration);
