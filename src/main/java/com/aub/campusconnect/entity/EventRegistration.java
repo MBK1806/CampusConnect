@@ -1,5 +1,7 @@
 package com.aub.campusconnect.entity;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
