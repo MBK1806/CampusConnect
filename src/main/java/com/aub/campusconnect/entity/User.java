@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import com.fasterxml.jackson.annotation.JsonIgnore; 
 
 @Entity
 @Table(name = "users")
@@ -22,6 +23,7 @@ public class User {
     @NotBlank(message= "Password is required.")
     @Size(min = 8, max = 255, message = "Password must be at least 8 characters.")
     @Column(nullable = false) 
+    @JsonIgnore
     //makes sure DB doesn't contain NULL in that column
     private String password;
 

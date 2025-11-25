@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore; 
 
 @Entity
 public class Club {
@@ -25,6 +26,7 @@ public class Club {
     private User manager;
 
     @OneToMany(mappedBy = "club", cascade = CascadeType.ALL, orphanRemoval = true) //child that no longer has a parent is also removed from DB
+    @JsonIgnore
     private List<Event> events;
 
     public Club() {}
