@@ -1,6 +1,7 @@
 package com.aub.campusconnect.service;
 
 import com.aub.campusconnect.exception.ResourceNotFoundException;
+import com.aub.campusconnect.exception.UnauthorizedException;
 import com.aub.campusconnect.entity.Role;
 import com.aub.campusconnect.entity.User;
 import com.aub.campusconnect.repository.UserRepository;
@@ -21,6 +22,17 @@ public class UserService {
                 .filter(User::isActive)
                 .orElseThrow(() -> new ResourceNotFoundException("Invalid credentials or user inactive"));
     }
+    
+    public long getActiveStudentsCount(Long userId) {
+		User user=userRepo.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found."));
+		if (user.getRole()!=Role.ADMIN) {
+			throw new UnauthorizedException("Students may not view these statistics.");
+		}
+		else {
+			return userRepo.countByActiveTrueAndRole(Role.STUDENT);
+		}
+	}
 
     public User getById(Long id) {
         return userRepo.findById(id)

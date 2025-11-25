@@ -13,5 +13,5 @@ public interface EventRegistrationRepository extends JpaRepository<EventRegistra
 	public Long countByEventId(Long eventId);
 	boolean existsByEventIdAndStudentId(Long eventId, Long studentId);
 	Optional<EventRegistration> findByEventIdAndStudentId(Long eventId, Long studentId);
-	public List<EventRegistration> getByEventId(Long eventId);
+	public List<EventRegistration> findByEventId(Long eventId);
 }

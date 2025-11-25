@@ -56,6 +56,11 @@ public class UserController {
     public List<User> getAllUsers(@RequestParam Long adminId) {
         return userService.getAllUsersForAdmin(adminId);
     }
+    
+    @GetMapping("/count")
+    public Long getTotalClubCount(@RequestParam Long userId) {
+        return userService.getActiveStudentsCount(userId);
+    }
 
     //Get single user by id
     @GetMapping("/{id}")

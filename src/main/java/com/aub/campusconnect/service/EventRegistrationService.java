@@ -29,11 +29,16 @@ public class EventRegistrationService {
 		return eventRegRepo.findAll();
 	}
 	
-	public List<EventRegistration> getAllEventRegistrations(Long eventId){
-		Event event=eventRepo.findById(eventId)
-				.orElseThrow(() -> new ResourceNotFoundException("Event not found."));
-		return eventRegRepo.getByEventId(eventId);
-	}
+	public List<EventRegistration> getEventParticipants(Long eventId, Long managerId) {
+        Event event = eventRepo.findById(eventId)
+            .orElseThrow(() -> new ResourceNotFoundException("Event not found"));
+        
+        if (!event.getClub().getManager().getId().equals(managerId)) {
+            throw new UnauthorizedException("Not authorized to view participants");
+        }
+        
+        return eventRegRepo.findByEventId(eventId);
+    }
 	
 	public List<EventRegistration> getRegisteredByStudent(Long studentId){
 		User student= userRepo.findById(studentId)
