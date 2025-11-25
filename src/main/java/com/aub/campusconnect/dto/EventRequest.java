@@ -2,7 +2,6 @@ package com.aub.campusconnect.dto;
 import java.time.LocalDateTime;
 
 //DTO - Data Transfer Object
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.FutureOrPresent;
@@ -29,6 +28,9 @@ public class EventRequest {
     
     @NotNull(message = "Club is required")
     private Long clubId;
+    
+    @NotNull(message = "Manager ID is required")
+    private Long managerId;
     
     public EventRequest() {}
     
@@ -79,5 +81,13 @@ public class EventRequest {
     
     public void setClubId(Long clubId) { 
     	this.clubId = clubId; 
+    	}
+    
+    public Long getManagerId() { 
+    	return managerId; 
+    	}
+    
+    public void setManagerId(Long managerId) { 
+    	this.managerId = managerId;
     	}
 }

@@ -2,13 +2,16 @@ package com.aub.campusconnect.dto;
 //DTO - Data Transfer Object
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class ClubRequest {
     
     @NotBlank(message = "Club name is required")
+    @Size(max=60, message="Title must be at most 60 characters")
     private String name;
     
     @NotBlank(message = "Description is required")
+    @Size(max=400, message="Title must be at most 60 characters")
     private String description;
     
     @NotNull(message = "Manager ID is required")
