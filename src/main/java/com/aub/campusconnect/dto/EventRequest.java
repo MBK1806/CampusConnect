@@ -24,10 +24,60 @@ public class EventRequest {
     @NotNull(message = "Location is required")
     private String location;
     
-    @NotNull(message = "Capacity is required")
     @Positive(message = "Capacity must be greater than 0")
     private int maxParticipants;
     
     @NotNull(message = "Club is required")
     private Club club;
+    
+    public EventRequest() {}
+    
+    
+    public String getTitle() {
+    	return title;
+    	}
+
+    public void setTitle(String title) {
+    	this.title = title;
+    	}
+
+    public String getDescription() {
+    	return description;
+    	}
+
+    public void setDescription(String description) {
+    	this.description = description;
+    	}
+
+    public LocalDateTime getDateTime() {
+    	return dateTime;
+    	}
+
+    public void setDateTime(LocalDateTime dateTime) {
+    	this.dateTime = dateTime;
+    	}
+
+    public String getLocation() {
+    	return location;
+    	}
+
+    public void setLocation(String location) {
+    	this.location = location;
+    	}
+
+    public int getMaxParticipants() {
+    	return maxParticipants;
+    	}
+
+    public void setMaxParticipants(int maxParticipants) {
+    	this.maxParticipants = maxParticipants;
+    	}
+
+    public Club getClub() {
+    	return club;
+    	}
+
+    public void setClub(Club club) {
+    	this.club = club;
+    	}
 }
