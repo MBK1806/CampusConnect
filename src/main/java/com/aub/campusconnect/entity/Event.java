@@ -10,20 +10,31 @@ public class Event {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @NotNull(message = "Title is required")
+    @Size(max = 255, message = "Title must be at most 255 characters")
+    @Column(nullable = false, length = 255)
     private String title;
 
+    @Size(max = 2000, message = "Description must be at most 2000 characters")
     @Column(length = 2000)
     private String description;
 
+    @NotNull(message = "Date and time are required")
+    @FutureOrPresent(message = "Event date cannot be in the past")
+    @Column(nullable = false)
     private LocalDateTime dateTime;
 
+    @NotNull(message = "Location is required")
+    @Column(nullable = false)
     private String location;
-
+    
+    @Positive(message = "Capacity must be greater than 0")
+    @Column(nullable = false)
     private int maxParticipants;
 
+    @NotNull(message = "Club is required")
     @ManyToOne
-    @JoinColumn(name = "club_id")
+    @JoinColumn(name = "club_id", nullable = false)
     private Club club;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
