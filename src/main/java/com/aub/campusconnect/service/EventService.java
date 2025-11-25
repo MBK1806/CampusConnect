@@ -21,20 +21,30 @@ public class EventService {
         this.clubRepo = clubRepo;
     }
 
-    public Event createEvent(Long clubId, Event event) {
-        Club club = clubRepo.findById(clubId)
-                .orElseThrow(() -> new ResourceNotFoundException("Club not found with id " + clubId));
+    public Event createEvent(EventRequest request) {
+        Club club = clubRepo.findById(request.getClubId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Club not found with id " + request.getClubId()));
+
+        Event event = new Event();
+        event.setTitle(request.getTitle());
+        event.setDescription(request.getDescription());
+        event.setDateTime(request.getDateTime());
+        event.setLocation(request.getLocation());
+        event.setMaxParticipants(request.getMaxParticipants());
         event.setClub(club);
+
         return eventRepo.save(event);
     }
+    }
 
-    public Event updateEvent(Long eventId, Event updated) {
+    public Event updateEvent(Long eventId, EventRequest request) {
         Event existing = getById(eventId);
-        existing.setTitle(updated.getTitle());
-        existing.setDescription(updated.getDescription());
-        existing.setDateTime(updated.getDateTime());
-        existing.setLocation(updated.getLocation());
-        existing.setMaxParticipants(updated.getMaxParticipants());
+        existing.setTitle(request.getTitle());
+        existing.setDescription(request.getDescription());
+        existing.setDateTime(request.getDateTime());
+        existing.setLocation(request.getLocation());
+        existing.setMaxParticipants(request.getMaxParticipants());
         return eventRepo.save(existing);
     }
 
