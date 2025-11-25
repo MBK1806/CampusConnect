@@ -1,7 +1,6 @@
 package com.aub.campusconnect.entity;
 
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -27,7 +26,6 @@ public class EventRegistration {
     private User student;
 
     @NotNull(message = "Registration time is required.")
-    @FutureOrPresent(message = "Event registration date cannot be in the past")
     @Column(name = "registration_time", nullable = false)
     private LocalDateTime registrationTime;
 
