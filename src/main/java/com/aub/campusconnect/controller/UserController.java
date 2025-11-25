@@ -34,7 +34,7 @@ public class UserController {
         user.setUsername(request.getUsername());
         user.setPassword(request.getPassword());
         user.setEmail(request.getEmail());
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.STUDENT); //default
         user.setActive(true);
 
         User saved = userService.save(user);
@@ -52,8 +52,8 @@ public class UserController {
 
     //Get all users
     @GetMapping
-    public List<User> getAllUsers() {
-        return userService.findAll();
+    public List<User> getAllUsers(@RequestParam Long adminId) {
+        return userService.getAllUsersForAdmin(adminId);
     }
 
     //Get single user by id
@@ -64,8 +64,8 @@ public class UserController {
 
     //Deactivate user
     @PatchMapping("/{id}/deactivate")
-    public User deactivateUser(@PathVariable Long id) {
-        return userService.deactivate(id);
+    public User deactivateUser(@RequestParam Long adminId, @PathVariable Long id) {
+        return userService.deactivate(adminId, id);
     }
 
     public static class LoginRequest {
