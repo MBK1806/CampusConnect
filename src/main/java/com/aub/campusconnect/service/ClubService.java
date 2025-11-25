@@ -4,6 +4,7 @@ import com.aub.campusconnect.entity.Club;
 import com.aub.campusconnect.entity.Role;
 import com.aub.campusconnect.entity.User;
 import com.aub.campusconnect.exception.ResourceNotFoundException;
+import com.aub.campusconnect.exception.UnauthorizedException;
 import com.aub.campusconnect.repository.ClubRepository;
 import com.aub.campusconnect.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,17 @@ public class ClubService {
 	
 	public List<Club> getAllClubs(){
 		return clubRepo.findAll();
+	}
+	
+	public long getTotalClubCount(Long userId) {
+		User user=userRepo.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found."));
+		if (user.getRole()!=Role.ADMIN) {
+			throw new UnauthorizedException("Students may not view these statistics.");
+		}
+		else {
+			return clubRepo.count();
+		}
 	}
 	
 	public Club getById(Long id) {

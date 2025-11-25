@@ -1,6 +1,7 @@
 package com.aub.campusconnect.service;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 import com.aub.campusconnect.entity.EventRegistration;
 import com.aub.campusconnect.entity.User;
@@ -21,6 +22,10 @@ public class EventRegistrationService {
 		this.eventRegRepo=eventRegRepo;
 		this.eventRepo=eventRepo;
 		this.userRepo=userRepo;
+	}
+	
+	public List<EventRegistration> getAll(){
+		return eventRegRepo.findAll();
 	}
 	
 	public List<EventRegistration> getAllEventRegistrations(Long eventId){
@@ -58,9 +63,14 @@ public class EventRegistrationService {
 		if (!eventRegRepo.existsByEventIdAndStudentId(eventId,studentId)) {
 			throw new IllegalStateException("Already not in event.");
 		}
-		EventRegistration registration=eventRegRepo.findByEventIdAndStudentId(eventId,studentId)
-				.orElseThrow(() -> new ResourceNotFoundException("Registration not found."));
-		eventRegRepo.delete(registration);
+		if(!event.getDateTime().isAfter(LocalDateTime.now())) {
+			EventRegistration registration=eventRegRepo.findByEventIdAndStudentId(eventId,studentId)
+					.orElseThrow(() -> new ResourceNotFoundException("Registration not found."));
+			eventRegRepo.delete(registration);
+		}
+		else {
+			throw new IllegalStateException("Cannot cancel registration after event has started.");
+		}
 		
 	}
 	

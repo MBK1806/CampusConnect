@@ -1,11 +1,15 @@
 package com.aub.campusconnect.service;
 
 import com.aub.campusconnect.exception.ResourceNotFoundException;
+import com.aub.campusconnect.exception.UnauthorizedException;
 import com.aub.campusconnect.entity.Club;
 import com.aub.campusconnect.entity.Event;
+import com.aub.campusconnect.entity.Role;
+import com.aub.campusconnect.entity.User;
 import com.aub.campusconnect.dto.EventRequest; 
 import com.aub.campusconnect.repository.ClubRepository;
 import com.aub.campusconnect.repository.EventRepository;
+import com.aub.campusconnect.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,11 +20,24 @@ import java.time.LocalDateTime;
 public class EventService {
     private final EventRepository eventRepo;
     private final ClubRepository clubRepo;
+    private final UserRepository userRepo;
 
-    public EventService(EventRepository eventRepo, ClubRepository clubRepo) {
+    public EventService(EventRepository eventRepo, ClubRepository clubRepo, UserRepository userRepo) {
         this.eventRepo = eventRepo;
         this.clubRepo = clubRepo;
+        this.userRepo=userRepo;
     }
+    
+    public long getTotalEventCount(Long userId) {
+		User user=userRepo.findById(userId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found."));
+		if (user.getRole()!=Role.ADMIN) {
+			throw new UnauthorizedException("Students may not view these statistics.");
+		}
+		else {
+			return eventRepo.count();
+		}
+	}
 
     public Event createEvent(EventRequest request) {
         Club club = clubRepo.findById(request.getClubId())

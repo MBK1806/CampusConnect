@@ -47,6 +47,11 @@ public class ClubController {
 		return service.getClubsByManager(managerId);
 	}
 	
+	@GetMapping("/count")
+    public Long getTotalClubCount(@RequestParam Long userId) {
+        return service.getTotalClubCount(userId);
+    }
+	
 	@PostMapping
 	public Club createClub(@Valid @RequestBody ClubRequest request) {//springboot automatically maps json to attributes of request
 		return service.createClub(
