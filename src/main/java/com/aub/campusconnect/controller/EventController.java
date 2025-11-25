@@ -40,6 +40,11 @@ public class EventController {
     ) {
         return eventService.findUpcoming(clubId, date, keyword);
     }
+    
+    @GetMapping("/count")
+    public Long getTotalClubCount(@RequestParam Long userId) {
+        return eventService.getTotalEventCount(userId);
+    }
 
     @GetMapping("/{id}")
     public Event getEvent(@PathVariable Long id) {
