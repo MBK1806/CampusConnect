@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 @Table(
     name = "event_registration",
     uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "student_id"})
-)
+)//to impose a unique registration constraint without duplicates
 
 public class EventRegistration {
     @Id

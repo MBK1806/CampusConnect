@@ -35,6 +35,7 @@ public class Event {
     @Column(nullable = false)
     private String location;
     
+    @NotNull
     @Positive(message = "Capacity must be greater than 0")
     @Column(nullable = false)
     private int maxParticipants;
@@ -46,6 +47,17 @@ public class Event {
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EventRegistration> registrations;
+    
+    //helper functions for Event Registration Service
+    @Transient  // meaning that it's not stored in DB
+    public int getCurrentParticipants() {
+        return registrations != null ? registrations.size() : 0;
+    }
+    
+    @Transient  
+    public boolean isFull() {
+        return getCurrentParticipants() >= maxParticipants;
+    }
 
     public Event() {}
 
