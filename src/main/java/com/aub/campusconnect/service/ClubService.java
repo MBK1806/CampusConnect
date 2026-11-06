@@ -58,7 +58,7 @@ public class ClubService {
 				.orElseThrow(() -> new ResourceNotFoundException("Manager not found."));
 		//check if that "manager" is actually a manager that can create clubs and not just a student
 		if (manager.getRole()!=Role.MANAGER || !manager.isActive()) {//if it's not a manager or manager is not active
-			throw new RuntimeException("Only active club managers can create clubs.");
+			throw new UnauthorizedException("Only active club managers can create clubs.");
 		}
 		Club club=new Club(name, description, manager);
 		return clubRepo.save(club);
@@ -72,7 +72,7 @@ public class ClubService {
 				.orElseThrow(() -> new ResourceNotFoundException("User not found."));
 		//check if user is not the club's manager and isn't an admin -> they're a student, throw an exception
 		if (!club.getManager().getId().equals(userId) && user.getRole()!=Role.ADMIN){
-			throw new RuntimeException("Not authorized to modify this club.");
+			throw new UnauthorizedException("Not authorized to modify this club.");
 		}
 		if (!user.isActive()) {
 			throw new UnauthorizedException("Deactivated users cannot modify clubs.");
@@ -90,7 +90,7 @@ public class ClubService {
 				.orElseThrow(() -> new ResourceNotFoundException("User not found."));
 		//check if user is not the club's manager and isn't an admin -> they're a student, throw an exception
 		if (!club.getManager().getId().equals(userId) && user.getRole()!=Role.ADMIN){
-			throw new RuntimeException("Not authorized to delete this club.");
+			throw new UnauthorizedException("Not authorized to delete this club.");
 		}
 		if (!user.isActive()) {
 			throw new UnauthorizedException("Deactivated users cannot delete clubs.");

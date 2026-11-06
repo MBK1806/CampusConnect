@@ -370,6 +370,14 @@
     <script>
         const API_BASE_URL = 'http://localhost:8080/api';
         let currentUser = null;
+		async function getErrorMessage(response, fallback) {
+		    try {
+		        const data = await response.json();
+		        return data.message || fallback;
+		    } catch (e) {
+		        return fallback;
+		    }
+		}
 
         window.onload = function() {
             const userStr = sessionStorage.getItem('user');
@@ -558,7 +566,7 @@
                     method: 'PATCH'
                 });
                 
-                if (!response.ok) throw new Error('Failed to deactivate user');
+                if (!response.ok) throw new Error(await getErrorMessage(response, 'Failed to deactivate user'));
                 
                 showNotification('User deactivated successfully', 'success');
                 loadUsers();
@@ -578,7 +586,7 @@
                     method: 'DELETE'
                 });
                 
-                if (!response.ok) throw new Error('Failed to delete club');
+                if (!response.ok) throw new Error(await getErrorMessage(response, 'Failed to delete club'));
                 
                 showNotification('Club deleted successfully', 'success');
                 loadClubs();
@@ -598,7 +606,7 @@
                     method: 'DELETE'
                 });
                 
-                if (!response.ok) throw new Error('Failed to delete event');
+                if (!response.ok) throw new Error(await getErrorMessage(response, 'Failed to delete event'));
                 
                 showNotification('Event deleted successfully', 'success');
                 loadEvents();

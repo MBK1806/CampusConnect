@@ -54,7 +54,7 @@ public class EventService {
                 && club.getManager().getId().equals(managerId);
 
         if (!isAdmin && !isManager) {
-            throw new ResourceNotFoundException("Access denied: only this club's manager or admin can create events.");
+        	throw new UnauthorizedException("Access denied: only this club's manager or admin can create events.");
         }
 
         Event event = new Event();
@@ -85,7 +85,7 @@ public class EventService {
                 && club.getManager().getId().equals(managerId);
 
         if (!isAdmin && !isManager) {
-            throw new ResourceNotFoundException("Access denied: only this club's manager or admin can update this event.");
+        	throw new UnauthorizedException("Access denied: only this club's manager or admin can update this event.");
         }
 
         event.setTitle(request.getTitle());
@@ -114,7 +114,7 @@ public class EventService {
                 && club.getManager().getId().equals(actingUserId);
 
         if (!isAdmin && !isManager) {
-            throw new ResourceNotFoundException("Access denied: not allowed to delete this event.");
+        	throw new UnauthorizedException("Access denied: not allowed to delete this event.");
         }
 
         eventRepo.delete(event);
@@ -128,6 +128,9 @@ public class EventService {
     public List<Event> findUpcoming(Long clubId, LocalDate date, String keyword) {
         LocalDateTime from = (date != null) ? date.atStartOfDay() : LocalDateTime.now();
         List<Event> events = eventRepo.findByDateTimeAfter(from);
+        if (date != null) {
+            events.removeIf(e -> !e.getDateTime().toLocalDate().equals(date));
+        }
 
         if (clubId != null) {
             Club club = clubRepo.findById(clubId)

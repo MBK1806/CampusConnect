@@ -31,8 +31,8 @@ public class EventRegistrationController {
 	
 	// Get all registrations for a specific event (for club managers)
 	@GetMapping("/event/{eventId}")
-	public List<User> getEventRegistrations(@PathVariable Long eventId, @RequestParam Long studentId) {
-		return service.getEventParticipants(eventId, studentId);
+	public List<User> getEventRegistrations(@PathVariable Long eventId, @RequestParam Long managerId) {
+		return service.getEventParticipants(eventId, managerId);
 	}
 	
 	// Get all events a student is registered for

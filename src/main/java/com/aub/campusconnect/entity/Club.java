@@ -29,6 +29,10 @@ public class Club {
     @JsonIgnore
     private List<Event> events;
 
+    @OneToMany(mappedBy = "club", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<ClubMembership> memberships;
+    
     public Club() {}
 
     public Club(String name, String description, User manager) {

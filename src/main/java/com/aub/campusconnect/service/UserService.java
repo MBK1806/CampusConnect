@@ -46,7 +46,7 @@ public class UserService {
     public List<User> getAllUsersForAdmin(Long adminId) {
         User admin = getById(adminId);
         if (admin.getRole() != Role.ADMIN) {
-            throw new ResourceNotFoundException("Access denied: only admins can view all users");
+        	throw new UnauthorizedException("Access denied: only admins can view all users");
         }
         return userRepo.findAll();
     }
@@ -54,7 +54,10 @@ public class UserService {
     public User deactivate(Long adminId, Long userId) {
         User admin = getById(adminId);
         if (admin.getRole() != Role.ADMIN) {
-        	throw new ResourceNotFoundException("Access denied: only admins can deactivate users");
+        	throw new UnauthorizedException("Access denied: only admins can deactivate users");
+        }
+        if (adminId.equals(userId)) {
+            throw new IllegalStateException("You cannot deactivate your own account.");
         }
         User user = getById(userId);
         user.setActive(false);

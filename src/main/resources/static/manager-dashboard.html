@@ -488,6 +488,14 @@
         let currentUser = null;
         let editingClubId = null;
         let editingEventId = null;
+		async function getErrorMessage(response, fallback) {
+		    try {
+		        const data = await response.json();
+		        return data.message || fallback;
+		    } catch (e) {
+		        return fallback;
+		    }
+		}
 
         window.onload = function() {
             const userStr = sessionStorage.getItem('user');
@@ -657,7 +665,7 @@
                     });
                 }
                 
-                if (!response.ok) throw new Error('Failed to save club');
+                if (!response.ok) throw new Error(await getErrorMessage(response, 'Failed to save club'));
                 
                 showNotification('Club saved successfully!', 'success');
                 closeClubModal();
@@ -677,7 +685,7 @@
                     method: 'DELETE'
                 });
                 
-                if (!response.ok) throw new Error('Failed to delete club');
+                if (!response.ok) throw new Error(await getErrorMessage(response, 'Failed to delete club'));
                 
                 showNotification('Club deleted successfully', 'success');
                 loadMyClubs();
@@ -718,10 +726,7 @@
                 document.getElementById('eventLocation').value = event.location;
                 document.getElementById('eventMaxParticipants').value = event.maxParticipants;
                 
-                // Format datetime for input
-                const date = new Date(event.dateTime);
-                const formatted = date.toISOString().slice(0, 16);
-                document.getElementById('eventDateTime').value = formatted;
+                document.getElementById('eventDateTime').value = event.dateTime.slice(0, 16);
                 
                 document.getElementById('eventModal').classList.add('show');
             } catch (error) {
@@ -782,10 +787,9 @@
                     });
                 }
                 
-                if (!response.ok) {
-                    const errorText = await response.text();
-                    throw new Error(errorText || 'Failed to save event');
-                }
+				if (!response.ok) {
+				    throw new Error(await getErrorMessage(response, 'Failed to save event'));
+				}
                 
                 showNotification('Event saved successfully!', 'success');
                 closeEventModal();
@@ -805,7 +809,7 @@
                     method: 'DELETE'
                 });
                 
-                if (!response.ok) throw new Error('Failed to delete event');
+                if (!response.ok) throw new Error(await getErrorMessage(response, 'Failed to delete event'));
                 
                 showNotification('Event deleted successfully', 'success');
                 loadMyEvents();
@@ -820,7 +824,8 @@
             document.getElementById('participantsModal').classList.add('show');
             
             try {
-                const response = await fetch(`${API_BASE_URL}/eventRegistration/event/${eventId}?studentId=${currentUser.id}`);
+                const response = await fetch(`${API_BASE_URL}/eventRegistration/event/${eventId}?managerId=${currentUser.id}`);
+				if (!response.ok) throw new Error(await getErrorMessage(response, 'Could not load participants'));
                 const participants = await response.json();
                 
                 if (participants.length === 0) {

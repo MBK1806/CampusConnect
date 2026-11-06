@@ -52,40 +52,34 @@ public class EventRegistrationService {
 	}
 	
 	public void registerForEvent(Long studentId, Long eventId) {
-		User student= userRepo.findById(studentId)
+		User student = userRepo.findById(studentId)
 				.orElseThrow(() -> new ResourceNotFoundException("Student not found."));
-		Event event=eventRepo.findById(eventId)
+		Event event = eventRepo.findById(eventId)
 				.orElseThrow(() -> new ResourceNotFoundException("Event not found."));
-		if (eventRegRepo.countByEventId(eventId)>=event.getMaxParticipants()) {
-			throw new IllegalStateException("Event is full!");
-		}
-		if (eventRegRepo.existsByEventIdAndStudentId(eventId,studentId)) {
-			throw new IllegalStateException("Already registered for event.");
-		}
 		if (!student.isActive()) {
 			throw new UnauthorizedException("Deactivated users cannot sign up for events.");
 		}
-		EventRegistration registration=new EventRegistration(event, student);
-		eventRegRepo.save(registration);
+		if (!event.getDateTime().isAfter(LocalDateTime.now())) {
+			throw new IllegalStateException("This event has already started.");
+		}
+		if (eventRegRepo.existsByEventIdAndStudentId(eventId, studentId)) {
+			throw new IllegalStateException("You are already registered for this event.");
+		}
+		if (eventRegRepo.countByEventId(eventId) >= event.getMaxParticipants()) {
+			throw new IllegalStateException("Event is full!");
+		}
+		eventRegRepo.save(new EventRegistration(event, student));
 	}
 	
 	public void cancelRegistration(Long studentId, Long eventId) {
-		User student= userRepo.findById(studentId)
-				.orElseThrow(() -> new ResourceNotFoundException("Student not found."));
-		Event event=eventRepo.findById(eventId)
+		Event event = eventRepo.findById(eventId)
 				.orElseThrow(() -> new ResourceNotFoundException("Event not found."));
-		if (!eventRegRepo.existsByEventIdAndStudentId(eventId,studentId)) {
-			throw new IllegalStateException("Already not in event.");
+		EventRegistration registration = eventRegRepo.findByEventIdAndStudentId(eventId, studentId)
+				.orElseThrow(() -> new ResourceNotFoundException("You are not registered for this event."));
+		if (!event.getDateTime().isAfter(LocalDateTime.now())) {
+			throw new IllegalStateException("Cannot cancel registration after the event has started.");
 		}
-		if(event.getDateTime().isAfter(LocalDateTime.now())) {
-			EventRegistration registration=eventRegRepo.findByEventIdAndStudentId(eventId,studentId)
-					.orElseThrow(() -> new ResourceNotFoundException("Registration not found."));
-			eventRegRepo.delete(registration);
-		}
-		else {
-			throw new IllegalStateException("Cannot cancel registration after event has started.");
-		}
-		
+		eventRegRepo.delete(registration);
 	}
 	
 }
