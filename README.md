@@ -176,7 +176,3 @@ This project was built for learning and is not production-ready:
 - Data is lost on restart because the database is in memory.
 
 Possible improvements: Spring Security with hashed passwords and JWT or sessions, a persistent database (PostgreSQL or MySQL), pagination, and automated tests for the service layer.
-
-## Author
-
-Your Name · [GitHub](https://github.com/YOUR-USERNAME)
